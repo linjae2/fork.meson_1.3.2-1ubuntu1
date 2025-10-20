@@ -142,8 +142,8 @@ class GCTargetInfo:
 
     def generate_project(self, env: environment):
         t_name = self.targetname[0: len(self.targetname) - 2] if self.targetname.endswith(".a") else self.targetname
-        # if t_name == "src_libvirt.so.0.10000.0":
-        #     pass
+        if t_name == "src_libvirtd":
+            pass
         t_vcxpach = os.path.join(env.get_build_dir(), ".src", self.targetname)
         t_vcxproj = os.path.join(t_vcxpach, t_name + ".vcxproj")
         if not os.path.exists(t_vcxpach): os.makedirs(t_vcxpach)
@@ -201,6 +201,7 @@ class GCTargetInfo:
                 if r_file not in s_buld: s_buld.append(r_file)
             else : print("  ====> h miss {}".format(r_file))
             pass
+        s_buld += self.generated_object_files
 
         h_list.sort()
         h_buld.sort()
@@ -238,7 +239,8 @@ class GCTargetInfo:
             f.write('  <ItemGroup>\n')
             for _file in s_buld:
                 h_txt = os.path.abspath(_file)[len(env.get_build_dir()) + 1:]
-                f.write('    <ClCompile Include="{}" />\n'.format(".builds/" + h_txt))
+                if h_txt.endswith(".o"): f.write('    <Object Include="{}" />\n'.format(".builds/.ins/" + h_txt))
+                else: f.write('    <ClCompile Include="{}" />\n'.format(".builds/" + h_txt))
                 if os.path.exists(_file):
                     destfile = os.path.join(t_vcxpach, ".builds", h_txt)
                     destdir = os.path.dirname(destfile)
